@@ -1,0 +1,168 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(MyApp());
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Local Grocery Delivery',
+      theme: ThemeData(
+        primarySwatch: Colors.green,
+      ),
+      home: StoreListScreen(),
+    );
+  }
+}
+
+class Store {
+  final String id;
+  final String name;
+  final String description;
+  final String imageUrl;
+
+  Store({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.imageUrl,
+  });
+}
+
+class Product {
+  final String id;
+  final String storeId;
+  final String name;
+  final String description;
+  final double price;
+  final String imageUrl;
+
+  Product({
+    required this.id,
+    required this.storeId,
+    required this.name,
+    required this.description,
+    required this.price,
+    required this.imageUrl,
+  });
+}
+
+class DataService {
+  static List<Store> getStores() {
+    return [
+      Store(
+        id: 'store1',
+        name: 'Local Grocery',
+        description: 'Your neighborhood grocery store.',
+        imageUrl: 'https://via.placeholder.com/150',
+      ),
+      Store(
+        id: 'store2',
+        name: 'Fresh Market',
+        description: 'Fresh produce and organic products.',
+        imageUrl: 'https://via.placeholder.com/150',
+      ),
+    ];
+  }
+
+  static List<Product> getProducts(String storeId) {
+    if (storeId == 'store1') {
+      return [
+        Product(
+          id: 'prod1',
+          storeId: 'store1',
+          name: 'Milk',
+          description: '2 liters of fresh milk.',
+          price: 1.99,
+          imageUrl: 'https://via.placeholder.com/100',
+        ),
+        Product(
+          id: 'prod2',
+          storeId: 'store1',
+          name: 'Bread',
+          description: 'Whole grain bread.',
+          price: 2.49,
+          imageUrl: 'https://via.placeholder.com/100',
+        ),
+      ];
+    } else if (storeId == 'store2') {
+      return [
+        Product(
+          id: 'prod3',
+          storeId: 'store2',
+          name: 'Apples',
+          description: 'Fresh red apples.',
+          price: 3.99,
+          imageUrl: 'https://via.placeholder.com/100',
+        ),
+        Product(
+          id: 'prod4',
+          storeId: 'store2',
+          name: 'Carrots',
+          description: 'Organic carrots.',
+          price: 1.49,
+          imageUrl: 'https://via.placeholder.com/100',
+        ),
+      ];
+    } else {
+      return [];
+    }
+  }
+}
+
+class StoreListScreen extends StatelessWidget {
+  final List<Store> stores = DataService.getStores();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Stores')),
+      body: ListView.builder(
+        itemCount: stores.length,
+        itemBuilder: (context, index) {
+          final store = stores[index];
+          return ListTile(
+            leading: Image.network(store.imageUrl),
+            title: Text(store.name),
+            subtitle: Text(store.description),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ProductListScreen(store: store),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+class ProductListScreen extends StatelessWidget {
+  final Store store;
+
+  ProductListScreen({required this.store});
+
+  @override
+  Widget build(BuildContext context) {
+    final products = DataService.getProducts(store.id);
+
+    return Scaffold(
+      appBar: AppBar(title: Text('Products from ${store.name}')),
+      body: ListView.builder(
+        itemCount: products.length,
+        itemBuilder: (context, index) {
+          final product = products[index];
+          return ListTile(
+            leading: Image.network(product.imageUrl),
+            title: Text(product.name),
+            subtitle: Text('${product.description}\n\$${product.price.toStringAsFixed(2)}'),
+            isThreeLine: true,
+          );
+        },
+      ),
+    );
+  }
+}
